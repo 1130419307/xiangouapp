@@ -1,0 +1,52 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:dev.sqlite"
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+/// 限购购买记录：buyerKey = 顾客 GID 或 email:邮箱
+model PurchaseLimitRecord {
+  id         String   @id @default(cuid())
+  shop       String
+  /// 买家唯一键：顾客 GID，或 email:normalized@mail.com
+  buyerKey   String
+  /// 顾客 GID（访客可为空）
+  customerId String?
+  /// 下单邮箱
+  email      String?
+  /// 产品 GID
+  productId  String
+  /// 订单 GID
+  orderId    String
+  createdAt  DateTime @default(now())
+
+  @@unique([shop, buyerKey, productId])
+  @@index([shop, productId])
+  @@index([shop, email])
+}

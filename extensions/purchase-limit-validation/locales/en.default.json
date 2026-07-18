@@ -1,0 +1,4 @@
+{
+  "name": "Purchase Limit Validation",
+  "description": "Limits promotional products to 1 per customer and 1 unit per order"
+}

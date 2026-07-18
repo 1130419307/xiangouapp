@@ -1,0 +1,43 @@
+# 结账校验输入：限购开关、已购邮箱列表、顾客已购、结账邮箱
+query CartValidationsGenerateRunInput {
+  cart {
+    buyerIdentity {
+      email
+      isAuthenticated
+      customer {
+        id
+        metafield(namespace: "$app", key: "purchase_limit_purchased") {
+          value
+        }
+      }
+    }
+    lines {
+      id
+      quantity
+      merchandise {
+        __typename
+        ... on ProductVariant {
+          id
+          product {
+            id
+            title
+            # 是否启用限购
+            limitEnabled: metafield(
+              namespace: "$app"
+              key: "purchase_limit_enabled"
+            ) {
+              value
+            }
+            # 已购买过该产品的邮箱列表（访客「每人一次」靠此判断）
+            buyerEmails: metafield(
+              namespace: "$app"
+              key: "purchase_limit_buyer_emails"
+            ) {
+              value
+            }
+          }
+        }
+      }
+    }
+  }
+}

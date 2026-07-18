@@ -1,0 +1,58 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = ""
+name = "purchase-limit-app"
+application_url = "https://example.com"
+embedded = true
+
+[build]
+automatically_update_urls_on_dev = true
+
+[webhooks]
+api_version = "2025-10"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = ["app/uninstalled"]
+
+  [[webhooks.subscriptions]]
+  topics = ["app/scopes_update"]
+  uri = "/webhooks/app/scopes_update"
+
+  # 订单创建后写入顾客已购记录，供结账 Function 读取
+  [[webhooks.subscriptions]]
+  topics = ["orders/create"]
+  uri = "/webhooks/orders/create"
+
+[access_scopes]
+# write_products：设置产品限购 metafield
+# read_customers / write_customers：读写顾客已购 metafield
+# read_orders：处理订单 webhook 时查询产品限购状态
+scopes = "write_products,read_customers,write_customers,read_orders"
+
+[auth]
+redirect_urls = [ "https://example.com/api/auth" ]
+
+[product.metafields.app.purchase_limit_enabled]
+type = "boolean"
+name = "活动限购"
+description = "开启后该产品每人限购一次、每次限购一件"
+
+  [product.metafields.app.purchase_limit_enabled.access]
+  admin = "merchant_read_write"
+
+[product.metafields.app.purchase_limit_buyer_emails]
+type = "json"
+name = "限购已购邮箱"
+description = "已购买过该限购产品的买家邮箱列表（用于访客限购）"
+
+  [product.metafields.app.purchase_limit_buyer_emails.access]
+  admin = "merchant_read"
+
+[customer.metafields.app.purchase_limit_purchased]
+type = "json"
+name = "已购限购产品"
+description = "顾客已购买过的活动限购产品 ID 列表"
+
+  [customer.metafields.app.purchase_limit_purchased.access]
+  admin = "merchant_read"
